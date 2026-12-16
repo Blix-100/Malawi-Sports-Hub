@@ -1,7 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { Chart, registerables } from 'chart.js';
-import { VERIFY } from '../lib/sports';
 import { fmtTime, fmtDate, liveMinute } from '../lib/time';
 import { useTick } from '../lib/hooks';
 import { useAuth } from '../lib/auth';
@@ -14,7 +13,7 @@ export function Shield({ team, size = 40 }) {
 }
 export const Avatar = ({ url, size = 56, name }) => <div className="avatar" style={{ width: size, height: size }}>{url ? <img src={url} alt={name || 'Player'} /> : <svg viewBox="0 0 24 24" width={size * .6} fill="currentColor"><circle cx="12" cy="8" r="4" /><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7z" /></svg>}</div>;
 // Verification labels are internal: only signed-in editors see them. Visitors never see status or role wording.
-export const VBadge = ({ s }) => { const { isEditor } = useAuth(); return isEditor && s ? <span className={`badge ${s}`}>{VERIFY[s] || s}</span> : null; };
+export const VBadge = () => null;
 export const Missing = () => { const { isEditor } = useAuth(); return isEditor ? <span className="badge unverified">needs completing</span> : <span className="mu">–</span>; };
 export const ratingClass = v => v >= 8 ? 'top' : v >= 7 ? 'good' : v >= 6 ? 'ok' : v >= 5 ? 'mid' : 'low';
 export const RatingBadge = ({ v, size = '' }) => v == null ? null : <span className={`rt ${ratingClass(+v)} ${size}`} title="AI player rating (out of 10)">{(+v).toFixed(1)}</span>;

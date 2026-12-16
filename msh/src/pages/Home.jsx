@@ -10,7 +10,7 @@ import { Icon } from '../components/Icons';
 const dayStr = d => new Intl.DateTimeFormat('en-CA', { timeZone: TZ }).format(d);
 const addDays = (s, n) => dayStr(new Date(new Date(s + 'T12:00:00+02:00').getTime() + n * 864e5));
 export default function Home() {
-  const today = dayStr(new Date()); const [day, setDay] = useState(today); const [month, setMonth] = useState(today.slice(0, 7)); const [calendarOpen, setCalendarOpen] = useState(false); const [tab, setTab] = useState('all');
+  const today = dayStr(new Date()); const [day, setDay] = useState(today); const [stripStart, setStripStart] = useState(addDays(today, -3)); const [month, setMonth] = useState(today.slice(0, 7)); const [calendarOpen, setCalendarOpen] = useState(false); const [tab, setTab] = useState('all');
   const ms = useQuery(() => q(supabase.from('matches').select(MATCH_SEL).gte('kickoff_at', day + 'T00:00:00+02:00').lt('kickoff_at', addDays(day, 1) + 'T00:00:00+02:00').order('kickoff_at')), [day]);
   const upcoming = useQuery(() => q(supabase.from('matches').select(MATCH_SEL).gte('kickoff_at', new Date().toISOString()).in('status', ['scheduled', 'postponed']).order('kickoff_at')));
   const liveAll = useQuery(() => q(supabase.from('matches').select(MATCH_SEL).in('status', ['live', 'halftime']).order('kickoff_at')));
@@ -29,7 +29,7 @@ export default function Home() {
   const leadingDays = (monthDate.getUTCDay() + 6) % 7;
   const daysInMonth = new Date(Date.UTC(year, monthNumber, 0)).getUTCDate();
   const days = Array.from({ length: daysInMonth }, (_, i) => `${month}-${String(i + 1).padStart(2, '0')}`);
-  const stripDays = Array.from({ length: 7 }, (_, i) => addDays(day, i - 3));
+  const stripDays = Array.from({ length: 31 }, (_, i) => addDays(stripStart, i));
   const shiftMonth = direction => {
     const target = new Date(Date.UTC(year, monthNumber - 1 + direction, 1));
     const targetMonth = `${target.getUTCFullYear()}-${String(target.getUTCMonth() + 1).padStart(2, '0')}`;
@@ -49,7 +49,7 @@ export default function Home() {
   {calendarOpen && <Modal onClose={() => setCalendarOpen(false)}><div className="date-picker">
     <div className="calendar-header"><button className="calendar-nav" aria-label="Previous month" onClick={() => shiftMonth(-1)}>‹</button><h2>{monthFmt.format(monthDate)}</h2><button className="calendar-nav" aria-label="Next month" onClick={() => shiftMonth(1)}>›</button></div>
     <div className="calendar-weekdays" aria-hidden="true">{['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN'].map(d => <span key={d}>{d}</span>)}</div>
-    <div className="dates month-grid">{Array.from({ length: leadingDays }, (_, i) => <span className="calendar-empty" key={`empty-${i}`} aria-hidden="true" />)}{days.map(d => { const date = new Date(d + 'T12:00:00+02:00'); return <button key={d} className={d === day ? 'on' : ''} title={fullDateFmt.format(date)} aria-label={fullDateFmt.format(date)} aria-pressed={d === day} onClick={() => { setDay(d); setCalendarOpen(false); }}>{d.slice(8)}</button>; })}</div>
+    <div className="dates month-grid">{Array.from({ length: leadingDays }, (_, i) => <span className="calendar-empty" key={`empty-${i}`} aria-hidden="true" />)}{days.map(d => { const date = new Date(d + 'T12:00:00+02:00'); return <button key={d} className={d === day ? 'on' : ''} title={fullDateFmt.format(date)} aria-label={fullDateFmt.format(date)} aria-pressed={d === day} onClick={() => { setDay(d); setStripStart(addDays(d, -3)); setCalendarOpen(false); }}>{d.slice(8)}</button>; })}</div>
     <div className="row" style={{ justifyContent: 'flex-end', marginTop: 12 }}><button className="s" onClick={() => setCalendarOpen(false)}>Close</button></div>
   </div></Modal>}
     <div className="competition-marquee" aria-label="Competitions"><div className="competition-track">{[0, 1].map(i => <div className="competition-group" key={i} aria-hidden={i === 1 || undefined}>{competitionLinks(i === 1)}</div>)}</div></div>

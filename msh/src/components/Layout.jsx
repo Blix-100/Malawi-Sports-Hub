@@ -26,7 +26,7 @@ export default function Layout() {
   const { user, isEditor, isReporter } = useAuth(); const { theme, toggle } = useTheme(); const nav = useNavigate(); const { pathname } = useLocation();
   return <>
     <div className="flag" />
-    <header className="top"><div className="in"><Link to="/" className="brand"><span>Malawi Sports Hub<small>YOUR HOME OF MALAWIAN SPORTS</small></span></Link>
+    <header className="top"><div className="in"><Link to="/" className="brand"><img className="brand-logo" src="/msh-logo.png" alt="" /><span>Malawi Sports Hub<small>YOUR HOME OF MALAWIAN SPORTS</small></span></Link>
       <nav className="topnav">{TOP.map(([to, l]) => <NavLink key={to} to={to} end={to === '/'} className={({ isActive }) => isActive ? 'active' : ''}>{l}</NavLink>)}</nav><span className="sp1" />
       <button className="icon-btn" onClick={toggle} aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'} title={theme === 'dark' ? 'Light mode' : 'Dark mode'}><Icon name={theme === 'dark' ? 'sun' : 'moon'} /></button>
       <AlertMenu />
@@ -34,7 +34,7 @@ export default function Layout() {
       {user ? <button className="icon-btn" aria-label="Sign out" title="Sign out" onClick={async () => { await supabase.auth.signOut(); nav('/'); }}><Icon name="logout" /></button> : configured && <Link className="pill" to="/login">Sign in</Link>}</div></header>
     <GoalNotifier />
     <main className={pathname === '/' ? 'home-main' : ''}>{!configured && <div className="err" style={{ marginBottom: 14 }}>Supabase is not configured. Copy <code>.env.example</code> to <code>.env</code>, add your project URL and anon key, then restart.</div>}<Outlet /></main>
-    <footer>© Malawi Sports Hub · Times shown in Malawi time (CAT) · Amounts in MWK</footer>
+    <footer>Malawi Sports Hub</footer>
     <nav className="botnav">{NAV.map(([to, l, i]) => <NavLink key={to} to={to} end={to === '/'} className={({ isActive }) => isActive ? 'active' : ''}><Icon name={i} size={22} />{l}</NavLink>)}</nav>
   </>;
 }
