@@ -31,7 +31,7 @@ If a season is already under way, run `006_starting_table.sql`, then enter each 
 
 ## Club logos
 
-`public/logos/` holds background-free crests for the 16 Premiership clubs. Run `supabase/migrations/007_club_logos.sql` to attach them to the men's teams and to the women's teams of the same clubs (Silver Strikers Ladies, Civil Service Women, FCB Nyasa Big Bullets Women, Mighty Wanderers Queens). The records are marked "licence unknown": confirm permission with each club. Replace any crest later under Admin, Team logos and assets.
+`public/logos/` holds background-free crests for the 16 Premiership clubs and supplied women's team logos. Run `supabase/migrations/007_club_logos.sql` to attach the men's club crests and shared women's club crests, then run `supabase/migrations/008_womens_team_logos.sql` to attach the supplied Ascent Soccer Academy, MDF Lioness, Rumphi Sisters, Chitoliro Heroines and Kukoma Ntopwa Women crests. The records are marked "licence unknown": confirm permission with each club. Replace any crest later under Admin, Team logos and assets.
 
 ## What is preloaded (and what is deliberately empty)
 

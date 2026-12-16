@@ -31,7 +31,7 @@ export default function Layout() {
       <button className="icon-btn" onClick={toggle} aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'} title={theme === 'dark' ? 'Light mode' : 'Dark mode'}><Icon name={theme === 'dark' ? 'sun' : 'moon'} /></button>
       <AlertMenu />
       {(isEditor || isReporter) && <Link className="icon-btn" to={isEditor ? '/admin' : '/admin/console'} aria-label="Dashboard" title="Dashboard"><Icon name="sliders" /></Link>}
-      {user ? <button className="icon-btn" aria-label="Sign out" title="Sign out" onClick={async () => { await supabase.auth.signOut(); nav('/'); }}><Icon name="logout" /></button> : configured && <Link className="pill" to="/login">Sign in</Link>}</div></header>
+      {user ? <button className="icon-btn" aria-label="Sign out" title="Sign out" onClick={async () => { await supabase.auth.signOut(); nav('/'); }}><Icon name="logout" /></button> : configured && <Link className="pill" to="/login">Admin</Link>}</div></header>
     <GoalNotifier />
     <main className={pathname === '/' ? 'home-main' : ''}>{!configured && <div className="err" style={{ marginBottom: 14 }}>Supabase is not configured. Copy <code>.env.example</code> to <code>.env</code>, add your project URL and anon key, then restart.</div>}<Outlet /></main>
     <footer>Malawi Sports Hub</footer>
