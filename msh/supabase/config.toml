@@ -1,0 +1,7 @@
+project_id = "malawi-sports-hub"
+[functions.calculate-ratings]
+verify_jwt = true
+[functions.ai-analysis]
+verify_jwt = true
+[functions.check-link]
+verify_jwt = true
