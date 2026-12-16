@@ -70,8 +70,18 @@ export const RESOURCES = {
   scout_observations: { table: 'scout_observations', title: 'Scout observations', order: 'created_at', select: '*,players(full_name),scout_profiles(display_name)', columns: [['players', 'Player', r => r.players?.full_name], ['scout_profiles', 'Scout', r => r.scout_profiles?.display_name], ['potential', 'Pot.'], ['is_approved', 'Approved', r => r.is_approved ? 'yes' : 'no'], ['is_featured', 'Featured', r => r.is_featured ? 'yes' : '']],
     fields: [T('notes', 'Notes', { type: 'textarea' }), T('strengths', 'Strengths'), T('potential', 'Potential', { type: 'number' }), T('is_approved', 'Approved for public', { type: 'bool' }), T('is_featured', 'Featured on homepage', { type: 'bool' })], noCreate: true },
   standings_adjustments: { table: 'standings_adjustments', title: 'Starting table (mid-season)', order: 'created_at', select: '*,teams(name),competition_seasons(label,competitions(name))',
+    help: 'Played is calculated from wins + draws + losses. Blank optional totals are saved as 0.',
+    beforeSave: p => {
+      for (const key of ['won', 'drawn', 'lost', 'gf', 'ga', 'points_adjust']) if (p[key] == null) p[key] = 0;
+      const totals = ['won', 'drawn', 'lost', 'gf', 'ga'];
+      if (totals.some(key => !Number.isInteger(p[key]) || p[key] < 0) || !Number.isInteger(p.points_adjust)) {
+        throw new Error('Match and goal totals must be non-negative whole numbers; points adjustment must be a whole number.');
+      }
+      p.played = p.won + p.drawn + p.lost;
+      return p;
+    },
     columns: [['competition_seasons', 'Competition', r => `${r.competition_seasons?.competitions?.name} ${r.competition_seasons?.label}`], ['teams', 'Team', r => r.teams?.name], ['played', 'P'], ['won', 'W'], ['drawn', 'D'], ['lost', 'L'], ['gf', 'GF'], ['ga', 'GA'], ['points_adjust', 'Pts adj.']],
-    fields: [seasonFk(), fk('team_id', 'Team', 'teams', 'name', { required: true }), T('played', 'Played', { type: 'number', required: true }), T('won', 'Won', { type: 'number' }), T('drawn', 'Drawn', { type: 'number' }), T('lost', 'Lost', { type: 'number' }), T('gf', 'Goals for', { type: 'number' }), T('ga', 'Goals against', { type: 'number' }), T('points_adjust', 'Points adjustment (e.g. -3 for a deduction; normally 0)', { type: 'number' }), T('note', 'Note (e.g. table as of 14 Dec 2026)')] },
+    fields: [seasonFk(), fk('team_id', 'Team', 'teams', 'name', { required: true }), T('won', 'Won', { type: 'number' }), T('drawn', 'Drawn', { type: 'number' }), T('lost', 'Lost', { type: 'number' }), T('gf', 'Goals for', { type: 'number' }), T('ga', 'Goals against', { type: 'number' }), T('points_adjust', 'Points adjustment (e.g. -3 for a deduction; normally 0)', { type: 'number' }), T('note', 'Note (e.g. table as of 14 Dec 2026)')] },
   match_assignments: { table: 'match_assignments', title: 'Match reporter assignments', order: 'created_at', select: '*,matches(kickoff_at,home:teams!matches_home_team_id_fkey(name),away:teams!matches_away_team_id_fkey(name))', columns: [['match', 'Match', r => `${r.matches?.home?.name} v ${r.matches?.away?.name}`], ['kickoff', 'Kick-off', r => (r.matches?.kickoff_at || '').slice(0, 16).replace('T', ' ')]],
     fields: [fk('match_id', 'Match', 'matches', null, { required: true, select: 'id,kickoff_at,home:teams!matches_home_team_id_fkey(name),away:teams!matches_away_team_id_fkey(name)', fmt: r => `${r.home?.name} v ${r.away?.name} (${(r.kickoff_at || '').slice(0, 10)})` }), fk('user_id', 'Reporter (user)', 'users', 'email', { required: true })] },
   notifications: { table: 'notifications', title: 'Notifications', order: 'created_at', columns: [['title', 'Title'], ['body', 'Body'], ['created_at', 'Sent', 'dt']], fields: [T('title', 'Title', { required: true }), T('body', 'Message', { type: 'textarea' }), T('link', 'Link (site path, e.g. /watch)'), fk('user_id', 'Send to one user (blank = everyone)', 'users', 'email')] },

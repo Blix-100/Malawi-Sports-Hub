@@ -10,6 +10,7 @@ Stack: React 18 + Vite, Chart.js, Supabase (PostgreSQL, Auth, Storage, Realtime,
 
 * Live-scores style: dark by default, light on request (sun/moon button in the header, remembered per browser). Date strip, Live/Finished/Upcoming tabs, matches grouped by competition, mobile bottom tab bar.
 * **Live table:** standings include matches in play right now, with position arrows, a LIVE tag and last-5 form, and update in real time.
+* **Relegation markers:** the bottom four NBS Bank National Division League places and bottom three places in other leagues have a red edge marker.
 * **AI rating badges:** colour-coded circles (blue 8+, green 7+, yellow 6+, orange 5+, red below) on the homepage, match page, player pages and leaderboards. Player pages show a bar breakdown of exactly what produced the number.
 * **Goal alerts:** a bell menu lets visitors turn alerts, sound and browser notifications on or off and send a test alert. When a live score goes up, a toast (with scorer if the goal event is entered), chime and vibration fire. Alerts rely on Supabase Realtime, which migration 002 enables for `matches` and `match_events`.
 * Public pages never show verification statuses, role names or admin wording; those labels, and the Verify button, are visible only to signed-in editors. Public pages still never show `demo` rows (enforced by RLS).
@@ -27,11 +28,11 @@ Run migration `004_match_console.sql` after 003. Then **Admin → Match console*
 
 ## Starting mid-season
 
-If a season is already under way, run `006_starting_table.sql`, then enter each team's current row under **Admin → Starting table (mid-season)** or import them with **Data imports → starting_table**. The public table is these starting rows plus every finished match you enter afterwards, so only enter matches played *after* the starting table to avoid double counting. A points deduction goes in "Points adjustment". Alternatively import past results with the fixtures importer (home_score and away_score columns), which also builds the results history.
+If a season is already under way, run `006_starting_table.sql` and `012_derive_starting_table_played.sql`, then enter each team's current row under **Admin → Starting table (mid-season)** or import them with **Data imports → starting_table**. Played is calculated from wins, draws, and losses; blank optional totals are saved as zero. The public table is these starting rows plus every finished match you enter afterwards, so only enter matches played *after* the starting table to avoid double counting. A points deduction goes in "Points adjustment". Alternatively import past results with the fixtures importer (home_score and away_score columns), which also builds the results history.
 
 ## Club logos
 
-`public/logos/` holds background-free crests for the 16 Premiership clubs and supplied women's team logos. Run `supabase/migrations/007_club_logos.sql` to attach the men's club crests and shared women's club crests, then run `supabase/migrations/008_womens_team_logos.sql` to attach the supplied Ascent Soccer Academy, MDF Lioness, Rumphi Sisters, Chitoliro Heroines and Kukoma Ntopwa Women crests. The records are marked "licence unknown": confirm permission with each club. Replace any crest later under Admin, Team logos and assets.
+`public/logos/` holds background-free club crests and competition logos. Run `supabase/migrations/007_club_logos.sql` to attach the men's club crests and shared women's club crests, then run `supabase/migrations/008_womens_team_logos.sql` to attach the supplied women's club crests. Upload those PNGs to the public Supabase Storage `logos` bucket, then run `supabase/migrations/009_womens_logo_storage_urls.sql` so the live site can load them independently of its deployment. Run `supabase/migrations/010_ascent_logo_cache_bust.sql` after replacing the Ascent crest so browsers use the updated image. For the newer club and league marks, upload the mapped files and run `supabase/migrations/011_new_team_and_competition_logos.sql`. Competition marks appear on competition cards and detail pages. The records are marked "licence unknown": confirm permission with each club or competition. Replace any logo later under Admin, Team logos and assets.
 
 ## What is preloaded (and what is deliberately empty)
 

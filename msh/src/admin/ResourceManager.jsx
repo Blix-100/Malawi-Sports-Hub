@@ -58,7 +58,7 @@ export default function ResourceManager({ cfg }) {
           {cfg.active && <button className="s sm" onClick={() => act(() => q(supabase.from(cfg.table).update({ is_active: !(r.is_active ?? true) }).eq(pk, r[pk])))}>{r.is_active === false ? 'Activate' : 'Deactivate'}</button>}
           {cfg.checkLink && r[cfg.checkLink] && <button className="s sm" onClick={() => check(r)}>Check link</button>}
           {!cfg.readOnly && isAdmin && <button className="d sm" onClick={() => setDel(r)}>Delete</button>}</div></td></tr>)}</tbody></table></div>}</Q>
-    {edit && <Modal onClose={() => setEdit(null)}><h3>{edit.row ? 'Edit' : 'Add'} · {cfg.title}</h3>
+    {edit && <Modal onClose={() => setEdit(null)}><h3>{edit.row ? 'Edit' : 'Add'} · {cfg.title}</h3>{cfg.help && <p className="mu">{cfg.help}</p>}
       <div className="f2">{cfg.fields.filter(f => !f.showIf || f.showIf(edit.form)).map(f => { const v = edit.form[f.key] ?? ''; const set = x => setEdit({ ...edit, form: { ...edit.form, [f.key]: x } });
         const full = f.type === 'textarea' || f.type === 'json'; const dis = edit.row && f.pkEditable;
         return <div key={f.key} style={full ? { gridColumn: '1/-1' } : {}}>{f.type === 'bool' ? <label><input type="checkbox" checked={!!edit.form[f.key]} onChange={e => set(e.target.checked)} /> {f.label}</label> : <>

@@ -6,15 +6,15 @@ import { SPORTS } from '../lib/sports';
 
 function CompList({ list }) {
   return <Q s={{ data: list }} empty="No competitions to show yet.">{d => <div className="grid">{d.map(c => <Link key={c.slug} to={`/competition/${c.slug}`} className="card" style={{ textDecoration: 'none', color: 'inherit' }}>
-    <div className="row sp"><b>{c.name}</b><VBadge s={c.verification_status} /></div><div className="mu">{[c.tier && `Tier ${c.tier}`, c.region, c.gender !== 'unspecified' && c.gender, c.is_archived && 'archived'].filter(Boolean).join(' · ')}</div></Link>)}</div>}</Q>;
+    <div className="row sp"><div className="row" style={{ flexWrap: 'nowrap' }}>{c.logo_url && <img src={c.logo_url} alt="" style={{ width: 36, height: 36, objectFit: 'contain', flex: 'none' }} />}<b>{c.name}</b></div><VBadge s={c.verification_status} /></div><div className="mu">{[c.tier && `Tier ${c.tier}`, c.region, c.gender !== 'unspecified' && c.gender, c.is_archived && 'archived'].filter(Boolean).join(' · ')}</div></Link>)}</div>}</Q>;
 }
 export function Competitions() {
-  const s = useQuery(() => q(supabase.from('competitions').select('slug,name,tier,region,gender,verification_status,is_archived,sports(name,slug)').eq('is_active', true).order('tier', { nullsFirst: false })));
+  const s = useQuery(() => q(supabase.from('competitions').select('slug,name,logo_url,tier,region,gender,verification_status,is_archived,sports(name,slug)').eq('is_active', true).order('tier', { nullsFirst: false })));
   return <><h1>Competitions</h1><Q s={s}>{d => SPORTS.map(sp => <div key={sp.slug}><h2>{sp.name}</h2><CompList list={d.filter(c => c.sports.slug === sp.slug)} /></div>)}</Q></>;
 }
 export function Sport() {
   const { slug } = useParams(); const sp = SPORTS.find(x => x.slug === slug);
-  const comps = useQuery(() => q(supabase.from('competitions').select('slug,name,tier,region,gender,verification_status,is_archived,sports!inner(slug)').eq('sports.slug', slug).eq('is_active', true).order('tier', { nullsFirst: false })), [slug]);
+  const comps = useQuery(() => q(supabase.from('competitions').select('slug,name,logo_url,tier,region,gender,verification_status,is_archived,sports!inner(slug)').eq('sports.slug', slug).eq('is_active', true).order('tier', { nullsFirst: false })), [slug]);
   const teams = useQuery(() => q(supabase.from('teams').select('slug,name,logo_url,gender,is_national_team,sports!inner(slug)').eq('sports.slug', slug).eq('is_active', true).order('name')), [slug]);
   if (!sp) return <Empty>Unknown sport.</Empty>;
   return <><h1>{sp.name}</h1>

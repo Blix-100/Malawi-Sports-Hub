@@ -7,11 +7,11 @@ import { fmtDT } from '../lib/time';
 import { MIN_MINUTES } from '../lib/ratings';
 
 // Live table: official standings plus a provisional table that counts matches in play right now.
-export function Standings({ seasonId, limit, highlight, mini }) {
+export function Standings({ seasonId, limit, highlight, mini, relegationCount: configuredRelegationCount }) {
   const s = useQuery(async () => {
     const [rows, season, live, fin] = await Promise.all([
       q(supabase.from('league_standings').select('*,teams(name,slug,logo_url)').eq('season_id', seasonId)),
-      q(supabase.from('competition_seasons').select('points_win,points_draw,points_loss').eq('id', seasonId).single()),
+      q(supabase.from('competition_seasons').select('points_win,points_draw,points_loss,competitions(slug)').eq('id', seasonId).single()),
       q(supabase.from('matches').select('home_team_id,away_team_id,home_score,away_score').eq('season_id', seasonId).in('status', ['live', 'halftime'])),
       q(supabase.from('matches').select('home_team_id,away_team_id,home_score,away_score,kickoff_at').eq('season_id', seasonId).eq('status', 'finished').order('kickoff_at', { ascending: false }).limit(400))]);
     return { rows, season, live, fin }; }, [seasonId]);
@@ -23,19 +23,19 @@ export function Standings({ seasonId, limit, highlight, mini }) {
     const t = Object.fromEntries(rows.map(r => [r.team_id, { ...r, live: false }]));
     live.forEach(m => { const h = t[m.home_team_id], a = t[m.away_team_id]; if (!h || !a) return; const hs = m.home_score ?? 0, as = m.away_score ?? 0;
       [[h, hs, as], [a, as, hs]].forEach(([x, f, g]) => { x.live = true; x.played++; x.gf += f; x.ga += g; x.gd = x.gf - x.ga; if (f > g) { x.won++; x.points += season.points_win; } else if (f === g) { x.drawn++; x.points += season.points_draw; } else { x.lost++; x.points += season.points_loss; } }); });
-    const ordered = Object.values(t).sort(cmp);
+    const ordered = Object.values(t).sort(cmp), relegationCount = configuredRelegationCount ?? (season.competitions?.slug === 'nbs-bank-national-division-league' ? 4 : 3);
     const list = ordered.slice(0, limit || 999);
     const form = id => fin.filter(m => m.home_team_id === id || m.away_team_id === id).slice(0, 5).map(m => { const hm = m.home_team_id === id, f = hm ? m.home_score : m.away_score, g = hm ? m.away_score : m.home_score; return f > g ? 'W' : f === g ? 'D' : 'L'; }).reverse();
     return <div className="tw">{live.length > 0 && <div style={{ padding: '8px 14px' }}><span className="livetag"><span className="dot" style={{ background: '#fff', margin: 0 }} />LIVE TABLE</span> <span className="mu">includes matches in play</span></div>}
       <table><thead><tr><th>#</th><th>Team</th><th className="n">P</th>{!mini && <><th className="n">W</th><th className="n">D</th><th className="n">L</th></>}<th className="n">GD</th><th className="n">Pts</th>{!mini && <th>Form</th>}</tr></thead>
-      <tbody>{list.map((r, i) => { const d = oldPos[r.team_id] - (i + 1), relegationZone = ordered.length > 3 && i >= ordered.length - 3; return <tr key={r.id} className={(r.live ? 'lvrow ' : '') + (relegationZone ? 'relegation-row ' : '') + (r.team_id === highlight ? 'hl' : '')}><td>{i + 1}{r.live && d !== 0 && <span className={'mv ' + (d > 0 ? 'up' : 'dn')}>{d > 0 ? '▲' : '▼'}{Math.abs(d)}</span>}</td>
+      <tbody>{list.map((r, i) => { const d = oldPos[r.team_id] - (i + 1), relegationZone = ordered.length > relegationCount && i >= ordered.length - relegationCount; return <tr key={r.id} className={(r.live ? 'lvrow ' : '') + (relegationZone ? 'relegation-row ' : '') + (r.team_id === highlight ? 'hl' : '')}><td>{i + 1}{r.live && d !== 0 && <span className={'mv ' + (d > 0 ? 'up' : 'dn')}>{d > 0 ? '▲' : '▼'}{Math.abs(d)}</span>}</td>
         <td><Link to={`/team/${r.teams.slug}`} className="row" style={{ textDecoration: 'none', color: 'inherit', flexWrap: 'nowrap', gap: 8 }}><Shield team={r.teams} size={20} />{r.teams.name}{r.live && <span className="dot" style={{ margin: 0 }} />}</Link></td>
         <td className="n">{r.played}</td>{!mini && <><td className="n">{r.won}</td><td className="n">{r.drawn}</td><td className="n">{r.lost}</td></>}<td className="n">{r.gd}</td><td className="n"><b>{r.points}</b></td>{!mini && <td><Form f={form(r.team_id)} /></td>}</tr>; })}</tbody></table></div>; }}</Q>;
 }
 export function CompetitionStandings({ slug, limit, mini }) {
   const s = useQuery(async () => (await q(supabase.from('competitions').select('id,name,slug,competition_seasons(id,label,is_current)').eq('slug', slug)))[0], [slug]);
   return <Q s={s}>{c => { if (!c) return <Empty>Competition not found.</Empty>; const cur = c.competition_seasons.find(x => x.is_current) || c.competition_seasons[0];
-    return <div className="card flat"><div className="hd"><span>{c.name}</span><Link to={`/competition/${c.slug}`}>Full table</Link></div>{cur ? <Standings seasonId={cur.id} limit={limit} mini={mini} /> : <Empty>No season configured.</Empty>}</div>; }}</Q>;
+    return <div className="card flat"><div className="hd"><span>{c.name}</span><Link to={`/competition/${c.slug}?tab=table`}>Full table</Link></div>{cur ? <Standings seasonId={cur.id} limit={limit} mini={mini} relegationCount={c.slug === 'nbs-bank-national-division-league' ? 4 : 3} /> : <Empty>No season configured.</Empty>}</div>; }}</Q>;
 }
 
 // Aggregated verified stat totals (v_player_stat_totals) joined with players
